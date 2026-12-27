@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameLift Studio · 一键云端渲染教程（v3.0.14）</title>
+<style>
+  :root{--bg:#0f141c;--card:#151b26;--line:#2b3852;--txt:#e7ecf7;--dim:#93a4c2;--blue:#2f6bff;--green:#18a058}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.75 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:36px 22px 80px}
+  h1{font-size:26px;margin:0 0 6px}
+  .sub{color:var(--dim);font-size:13.5px;margin-bottom:28px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:16px 0}
+  h2{font-size:18px;margin:0 0 10px}
+  .step{display:flex;gap:14px;margin:14px 0}
+  .num{flex:0 0 30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+  .btn{display:inline-block;padding:6px 12px;border-radius:8px;background:linear-gradient(135deg,#18a058,#0b6b3a);color:#fff;font-weight:700;font-size:13px}
+  code{background:#0b1017;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px;color:#cfe0ff}
+  .tip{border-left:3px solid var(--green);padding:10px 14px;background:rgba(24,160,88,.09);border-radius:8px;margin:12px 0;font-size:14px}
+  .warn{border-left:3px solid #ffcf70;padding:10px 14px;background:rgba(255,207,112,.08);border-radius:8px;margin:12px 0;font-size:14px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}
+  th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+  th{color:var(--dim);font-weight:600}
+  .muted{color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>FrameLift Studio · 一键云端渲染</h1>
+  <div class="sub">v3.0.16 ｜ 一个按钮直跑 + 云端可选 RIFE / FILM / Real-CUGAN 4× ｜ OpenI 启智 A100 40G</div>
+
+  <div class="card">
+    <h2>这次改了什么</h2>
+    <p>以前要：导出任务包 → 打开启智 → 上传 zip → 新建训练任务 → 填参数。<br>
+    现在只要在 ③ 参数设置里点一下 <span class="btn">⚡ 一键云端渲染（点击直接执行）</span>。</p>
+    <p class="muted">它会在后台自动完成：用当前参数打包 → 通过账号令牌把 <code>cloud_task.zip</code> 覆盖上传到项目 → 自动创建 <b>1×A100(40G)</b> 训练任务（启动文件 <code>cloud_launch.py</code>，Internet 开）→ 自动打开任务页。</p>
+  </div>
+
+  <div class="card">
+    <h2>补帧选哪个：FILM 还是 RIFE</h2>
+    <p>「云端补帧模型」在云端平台那一栏里，两个都只补 <b>2×</b>，点和本地一样直接生效。</p>
+    <table>
+      <tr><th>选项</th><th>适合</th><th>上传体积</th><th>速度</th></tr>
+      <tr><td><b>RIFE 2×（轻量/快）</b></td><td>实拍、番剧都能用，整体更快</td><td>约 23 MB（包内自带 23 MB 权重）</td><td>补帧段最快</td></tr>
+      <tr><td><b>FILM 2×（稳）</b></td><td>大位移、运动复杂时更稳</td><td>约 1 MB（权重在云端镜像里）</td><td>比 RIFE 慢一些</td></tr>
+    </table>
+    <p class="muted">云端链路是“先 4× 超分 → 再补 2× → 回贴原音轨”。GMFSS / EMA / SoftSplat / FlashVSR 云端没有，勾了会提示改用本地跑。</p>
+    <p class="muted">超分一侧云端现在有三个：Real-ESRGAN plus / anime，以及 <b>Real-CUGAN 4× 保守</b>（卡通渲染、手游录屏专用，保描边和 UI）。云端引擎固定 4× 生成，所以本地选的 2×/3× 会按「源缩到一半再 4× 放大」出片，最终仍是你要的 2× 尺寸；权重 5.6 MB 直接打进任务包，不用联网下载。</p>
+  </div>
+
+  <div class="card">
+    <h2>三步上手</h2>
+    <div class="step"><div class="num">1</div><div><b>拖入素材</b><br><span class="muted">把要处理的视频拖进窗口，等缩略图出现。支持批量，一次最多 8 个。</span></div></div>
+    <div class="step"><div class="num">2</div><div><b>选模式（可选）</b><br><span class="muted">动漫/实拍、超分倍数、补帧倍数，以及「云端补帧模型」选 RIFE 或 FILM。默认已经是能直接跑的合理值，不改也能跑。</span></div></div>
+    <div class="step"><div class="num">3</div><div><b>点 ⚡ 一键云端渲染</b><br><span class="muted">按钮会变成“正在上传并创建 A100 任务…”，完成后自动弹出任务页，按钮变绿显示任务号。至此不用再做任何操作。</span></div></div>
+    <div class="tip">点完就可以去干别的：任务在云端排队/启动/渲染，全程不占本机显卡。</div>
+  </div>
+
+  <div class="card">
+    <h2>任务页怎么取片</h2>
+    <table>
+      <tr><th>看点</th><th>说明</th></tr>
+      <tr><td>状态</td><td><code>WAITING</code> 排队 → <code>RUNNING</code> 渲染 → <code>SUCCEED</code> 完成</td></tr>
+      <tr><td>日志</td><td>点「日志」标签，能看到 <code>[launch]</code> 解压、超分、补帧、编码的实时进度</td></tr>
+      <tr><td>成片</td><td>点「结果下载」，产物在容器 <code>/tmp/fl_cloud/output/</code>，训练任务会自动回传到平台结果区</td></tr>
+      <tr><td>成本</td><td>A100 40G 约 9 积分/时；4K60 一条 10 分钟素材约 8–15 分钟，约 1.5–2.3 积分</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>常见情况</h2>
+    <div class="warn"><b>提示“已有云端任务在排队/运行”</b>：平台同一时间只允许 1 个训练任务。去任务页点「停止任务」，等状态变 STOPPED 再点一键。</div>
+    <div class="warn"><b>一直 WAITING、日志报 <code>FailedScheduling ... all nodes are unavailable</code></b>：不是脚本的问题，是当前 A100 节点没有空闲。等几分钟重试，或把任务停掉稍后再点。</div>
+    <div class="warn"><b>想要更省钱更快</b>：素材分辨率越低、时长越短越快；只超分不补帧选「仅超分」，能省约三分之一时间。</div>
+  </div>
+
+  <div class="card">
+    <h2>替代入口（不想用一键时）</h2>
+    <p class="muted">勾选「云端渲染」→ 点主按钮生成任务包 → 在浮层里可以：下载 zip、点「☁ 一键开跑 A100」（只上传+建任务，不重新打包）、或走手动两步（打开启智传 zip / 新建训练任务）。</p>
+  </div>
+</div>
+</body>
+</html>

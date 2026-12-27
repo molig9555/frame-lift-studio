@@ -1,0 +1,23 @@
+{
+  "port": 8191,
+  "model": "u2net",
+  "video_fps": 30,
+  "video_scale": 1280,
+  "alpha_quality": "high",
+  "workers": 1,
+  "use_gpu": true,
+  "video_model": "matanyone2",
+  "rvm_model": "rvm_resnet50_fp32.onnx",
+  "rvm_ratio": 0.5,
+  "force_video": true,
+  "matanyone2_runtime_dir": "matanyone2_runtime",
+  "matanyone2_weights": "matanyone2_runtime/pretrained_models/matanyone2.pth",
+  "matanyone2_keyframe": 0,
+  "matanyone2_segment_frames": 120,
+  "matanyone2_segment_overlap": 0,
+  "matanyone2_profile": "balanced",
+  "sam_checkpoint": "models/sam_vit_b_01ec64.pth",
+  "matanyone2_alpha_gamma": 0.65,
+  "idle_unload_sec": 300,
+  "idle_session_sec": 60
+}

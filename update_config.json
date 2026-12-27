@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "manifest_url": "https://openi.pcl.ac.cn/api/v1/repos/dzx20081214/ai-superres-cloud/raw/update_manifest.json?ref=master",
+  "channel": "stable",
+  "auto_check": true,
+  "check_interval_hours": 6,
+  "allow_http": false,
+  "max_download_gb": 20,
+  "max_extract_gb": 40,
+  "keep_staging": 1,
+  "keep_backups": 3,
+  "keep_archives": 0,
+  "keep_partials": 8
+}

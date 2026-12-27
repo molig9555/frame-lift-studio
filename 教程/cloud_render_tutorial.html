@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云端渲染教程 · AI超分补帧工具 v3.0.5</title>
+<style>
+  :root{
+    --bg:#080d1a; --bg2:#0c1428; --card:#111b32; --card2:#0e1729;
+    --line:rgba(122,162,255,.22); --line2:rgba(122,162,255,.38);
+    --txt:#e9effc; --dim:#a8b6d4; --faint:#7b8aa9;
+    --acc:#7aa2ff; --acc2:#a98bff; --ok:#4fd6a0; --warn:#ffc861; --bad:#ff7d7d;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 12% -10%,#16224a 0%,transparent 60%),
+       radial-gradient(900px 600px at 92% 0%,#2a1a45 0%,transparent 55%),var(--bg);
+       color:var(--txt);font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,-apple-system,sans-serif;
+       line-height:1.75;-webkit-font-smoothing:antialiased}
+  a{color:var(--acc);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px 80px}
+
+  header{position:sticky;top:0;z-index:10;backdrop-filter:blur(14px);
+    background:rgba(8,13,26,.82);border-bottom:1px solid var(--line)}
+  .navbar{max-width:1040px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.3px}
+  .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 0 14px var(--acc)}
+  .navlinks{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+  .navlinks a{color:var(--dim);padding:5px 10px;border-radius:8px;border:1px solid transparent}
+  .navlinks a:hover{color:#fff;background:rgba(122,162,255,.12);border-color:var(--line);text-decoration:none}
+
+  .hero{padding:54px 0 26px}
+  .kicker{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--acc);
+    border:1px solid var(--line2);background:rgba(122,162,255,.1);padding:5px 12px;border-radius:999px}
+  h1{font-size:40px;line-height:1.25;margin:16px 0 10px;letter-spacing:-.5px}
+  h1 span{background:linear-gradient(100deg,#9dc0ff,#c8a9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lede{color:var(--dim);font-size:16px;max-width:760px}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;font-size:12.5px;color:var(--faint)}
+  .meta i{font-style:normal;border:1px solid var(--line);border-radius:8px;padding:4px 9px;background:rgba(255,255,255,.02)}
+
+  section{margin-top:52px;scroll-margin-top:78px}
+  h2{font-size:22px;margin:0 0 6px;display:flex;align-items:center;gap:10px;letter-spacing:.2px}
+  h2 em{font-style:normal;font-size:12px;color:var(--acc);border:1px solid var(--line2);
+    background:rgba(122,162,255,.1);border-radius:6px;padding:2px 8px;font-weight:600}
+  .sub{color:var(--faint);font-size:13.5px;margin-bottom:18px}
+
+  .flow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .step{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:14px;padding:18px 16px}
+  .step .no{font-size:11px;letter-spacing:1.5px;color:var(--faint)}
+  .step h3{margin:6px 0 6px;font-size:16px}
+  .step p{margin:0;color:var(--dim);font-size:13.5px}
+  .step .tagline{margin-top:10px;font-size:12px;color:var(--ok)}
+
+  .card{background:linear-gradient(180deg,var(--card),var(--card2));border:1px solid var(--line);
+    border-radius:14px;padding:20px 22px;margin:16px 0}
+  .card h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+  .card h3 b{font-size:11px;color:#fff;background:linear-gradient(135deg,#5f7dff,#8f6bff);
+    border-radius:6px;padding:2px 7px;font-weight:600}
+
+  ol.steps,ul.plain{margin:6px 0 0;padding-left:22px;color:var(--dim);font-size:14.5px}
+  ol.steps li,ul.plain li{margin:7px 0}
+  ol.steps strong,ul.plain strong{color:var(--txt)}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:13.5px}
+  th,td{text-align:left;padding:9px 11px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+  th{color:var(--acc);font-weight:600;background:rgba(122,162,255,.06);white-space:nowrap}
+  td{color:var(--dim)}
+  td code,th code{color:#cfdcff}
+  .tbwrap{overflow-x:auto}
+
+  code,pre{font-family:"Cascadia Code","JetBrains Mono",Consolas,"SF Mono",monospace}
+  code{background:rgba(122,162,255,.12);border:1px solid rgba(122,162,255,.2);border-radius:5px;
+    padding:1px 6px;font-size:12.6px;color:#d6e3ff}
+  pre{background:#060b16;border:1px solid var(--line);border-radius:12px;padding:14px 16px;overflow-x:auto;
+    font-size:12.8px;line-height:1.85;color:#cfe0ff;margin:12px 0}
+  pre b{color:var(--faint);font-weight:400}
+
+  .note{border-left:3px solid var(--warn);background:rgba(255,200,97,.07);border-radius:0 10px 10px 0;
+    padding:11px 14px;margin:14px 0;font-size:13.5px;color:#f3e2bd}
+  .note.ok{border-color:var(--ok);background:rgba(79,214,160,.07);color:#c5f0de}
+  .note.bad{border-color:var(--bad);background:rgba(255,125,125,.07);color:#f6cfcf}
+
+  .imgbox{margin:18px 0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0a1020}
+  .imgbox img{display:block;width:100%;height:auto}
+  .imgbox .cap{padding:9px 14px;font-size:12px;color:var(--faint);border-top:1px solid var(--line)}
+
+  details{background:rgba(255,255,255,.025);border:1px solid var(--line);border-radius:12px;
+    padding:0 16px;margin:10px 0}
+  details[open]{background:rgba(122,162,255,.06)}
+  summary{cursor:pointer;padding:13px 0;font-size:14.5px;color:#dfe9ff;font-weight:600;list-style:none}
+  summary::before{content:"＋";color:var(--acc);margin-right:9px;font-weight:400}
+  details[open] summary::before{content:"－"}
+  details p{margin:0 0 14px;color:var(--dim);font-size:13.8px}
+
+  .pillrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .pill{font-size:12.5px;color:#cfe0ff;border:1px solid var(--line2);background:rgba(122,162,255,.1);
+    border-radius:8px;padding:5px 11px}
+
+  footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--faint);font-size:12.5px}
+  @media(max-width:760px){h1{font-size:30px}.flow{grid-template-columns:1fr}.hero{padding-top:36px}
+    .navbar{padding:10px 16px}.navlinks{font-size:12px}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="navbar">
+    <div class="brand"><span class="dot"></span><span>AI超分补帧工具 · 云端渲染教程</span></div>
+    <nav class="navlinks">
+      <a href="#overview">总览</a>
+      <a href="#export">本机导出</a>
+      <a href="#openi">启智 OpenI</a>
+      <a href="#rent">租卡 4090</a>
+      <a href="#params">参数与画质</a>
+      <a href="#cmds">命令速查</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<div class="hero">
+  <span class="kicker">v3.0.5 · 两条云端路线</span>
+  <h1>把 4K60 交给云端：<span>本机只打包，云卡出片</span></h1>
+  <p class="lede">本机显卡带不动 4K60，或者想边渲染边干别的，就走这条通道：EXE 只负责生成一个能独立跑的任务包，真正的超分 + 补帧在云上完成。本文只讲现在界面上保留的两条路——启智 OpenI 的免费 A100 40G，和按小时租的 4090。</p>
+  <div class="meta">
+    <i>适用版本 v3.0.5</i>
+    <i>云端引擎：Real-ESRGAN ncnn + FILM 2×</i>
+    <i>云端不出授权限制</i>
+    <i>更新 2026-11-28</i>
+  </div>
+</div>
+
+<!-- ===== 总览 ===== -->
+<section id="overview">
+  <h2>三步走完 <em>OVERVIEW</em></h2>
+  <p class="sub">整条链路就三个动作，本机 1–2 分钟，剩下都发生在云上。</p>
+  <div class="flow">
+    <div class="step">
+      <div class="no">STEP 01</div>
+      <h3>本机打包</h3>
+      <p>勾「☁ 云端渲染」，选平台，导出 zip。本机不解码、不推理，素材原样进包。</p>
+      <div class="tagline">≈ 1–2 分钟</div>
+    </div>
+    <div class="step">
+      <div class="no">STEP 02</div>
+      <h3>云卡出片</h3>
+      <p>上传、解压、<code>bash run.sh</code>。脚本自己装依赖、下权重、抽帧、超分、补帧、压片。</p>
+      <div class="tagline">A100 免费 / 4090 按小时</div>
+    </div>
+    <div class="step">
+      <div class="no">STEP 03</div>
+      <h3>取回成片</h3>
+      <p>成片在包目录下，文件名和 <code>cloud_config.json</code> 里的「成片文件名」一致，直接下载。</p>
+      <div class="tagline">HEVC 4K 60fps</div>
+    </div>
+  </div>
+  <div class="note ok">本机与云端使用同一套导出参数。云端跑的是 <code>film_esrgan.py</code> 原生脚本，生成的成片可直接下载。</div>
+</section>
+
+<!-- ===== 本机导出 ===== -->
+<section id="export">
+  <h2>第一步：本机导出任务包 <em>LOCAL</em></h2>
+  <p class="sub">界面在浏览器里，地址固定 <code>127.0.0.1:7860</code>。</p>
+
+  <div class="card">
+    <h3>导出前的四个选择</h3>
+    <ol class="steps">
+      <li><strong>拖素材进来</strong>，确认预览、时长、分辨率都对。</li>
+      <li><strong>模式选「超分 + 补帧」</strong>，超分模型按素材选：动画/番剧用 <code>animevideov3</code>（快、细节略少），实拍/复杂纹理用 <code>x4plus</code>（慢一些但稳）。</li>
+      <li><strong>勾「☁ 云端渲染（本机只打包）」</strong>，下面会冒出「目标平台」两个选项。</li>
+      <li><strong>点「导出云端任务包」</strong>，等右下角浮层出现包名就算好了。</li>
+    </ol>
+    <div class="imgbox">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/N0gpbFMLSo0hcrxuHnocpF4Gnhf" alt="目标平台与导出口">
+      <div class="cap">目标平台只有两个：启智 OpenI A100 40G（默认）和租卡 4090；下面那排是租卡充值入口，点开直接到各平台充值页。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>包里有什么 <b>5 个文件</b></h3>
+    <div class="tbwrap">
+      <table>
+        <tr><th>文件</th><th>作用</th><th>要不要动</th></tr>
+        <tr><td><code>input/素材.mp4</code></td><td>原分辨率素材，未重编码</td><td>不用动</td></tr>
+        <tr><td><code>film_esrgan.py</code></td><td>渲染引擎，独立可跑</td><td>改参数才动</td></tr>
+        <tr><td><code>run.sh</code></td><td>一键脚本：装依赖 → 下权重 → 跑 → 出片</td><td>一般不用动</td></tr>
+        <tr><td><code>cloud_config.json</code></td><td>本次导出的参数留档：目标平台、成片名、环境变量</td><td>想看参数就看它</td></tr>
+        <tr><td><code>README.md</code></td><td>同一套说明的离线版</td><td>不用动</td></tr>
+      </table>
+    </div>
+    <div class="imgbox">
+      <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/JqjibbTEOooncuxgkVPc5rwbnLb" alt="导出完成浮层">
+      <div class="cap">导出完成：包名带时间戳，右侧会列出参数口径、自动调整的警告和成片名。点「下载任务包」拿 zip。</div>
+    </div>
+    <div class="note">包体基本等于素材大小（示例里 3 秒素材、14.7 MB）。素材不做二次压缩，是为了云端拿到的是干净画面；zip 只做了最低一级 deflate。</div>
+  </div>
+</section>
+
+<!-- ===== 启智 OpenI ===== -->
+<section id="openi">
+  <h2>路线 A：启智 OpenI 免费 A100 40G <em>FREE</em></h2>
+  <p class="sub">国内直连、不用谷歌账号，新号 50 积分大约够 A100 跑 5.5 小时。</p>
+
+  <div class="card">
+    <h3>建「调试任务」的参数</h3>
+    <div class="tbwrap">
+      <table>
+        <tr><th>项</th><th>怎么选</th><th>说明</th></tr>
+        <tr><td>任务类型</td><td><strong>调试任务</strong></td><td>每人同时只能挂 1 个</td></tr>
+        <tr><td>计算资源</td><td><strong>英伟达 GPU</strong></td><td>不要选 CPU/华为卡</td></tr>
+        <tr><td>资源规格</td><td><code>1*A100(显存40GB)</code>，CPU 8、内存 50GB</td><td>约 9 积分/时</td></tr>
+        <tr><td>访问 Internet</td><td><strong>是</strong></td><td>不选就下不了权重和依赖</td></tr>
+        <tr><td>镜像</td><td><code>ubuntu22.04-cuda12.4.0-py310-torch2.6.0</code></td><td>自带 torch 2.6 + CUDA 12.4，省掉装 torch</td></tr>
+        <tr><td>声明</td><td>勾选平台声明</td><td>不勾建不了</td></tr>
+      </table>
+    </div>
+    <div class="note">排队位置显示 1 时基本秒开；一直排不到就说明这个时段 A100 被占满了，隔一会儿再建。</div>
+  </div>
+
+  <div class="card">
+    <h3>进 JupyterLab 之后</h3>
+    <ol class="steps">
+      <li>点任务卡片上的「调试」进 JupyterLab，工作目录是 <code>/tmp/code</code>。</li>
+      <li>把 zip 拖进左侧文件树（或点上传），然后解压到子目录：</li>
+    </ol>
+<pre><b># 解压 + 进目录</b>
+unzip -o cloud_20261128_xxx.zip -d pack
+cd pack
+
+<b># 后台跑（三个重定向一个都不能少，否则 ffmpeg 会被终端挂起）</b>
+nohup bash run.sh &gt; run.log 2&gt;&amp;1 &lt; /dev/null &amp;
+
+<b># 看进度</b>
+tail -f run.log</pre>
+    <p class="sub" style="margin-bottom:0">第一次跑会装 ffmpeg、下权重；日志里能看到「显卡：…」「下载 RealESRGAN_x4plus.pth」「段 1/… 完成」这类行。</p>
+    <div class="note ok">成片和日志同目录，名字看 <code>cloud_config.json</code> 的「成片文件名」，例如 <code>xxx_4k60.mp4</code>。在文件树里右键 Download 就能取回。</div>
+    <div class="note bad"><strong>跑完一定回任务页点「停止」。</strong>调试任务不停，积分按小时一直扣；50 积分也就 5.5 小时，一晚上不管就没了。</div>
+  </div>
+
+  <div class="card">
+    <h3>省积分的三条实操</h3>
+    <ul class="plain">
+      <li><strong>先本地试小段</strong>：切 10–20 秒样片先跑，确认口径和画质，再上长片。</li>
+      <li><strong>长片切段</strong>：引擎按 <code>SEG=24</code> 秒分段处理，整片太长时拆成几个包分别跑，避免一次占卡几小时。</li>
+      <li><strong>跑完立刻停</strong>：下载完成片、确认没别的事，马上点停止；环境停了 <code>_work</code> 也会被清，所以先下载再停。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 租卡 4090 ===== -->
+<section id="rent">
+  <h2>路线 B：租一张 4090 <em>PAID</em></h2>
+  <p class="sub">不想等配额、要跑长片就走这条。4090 24GB（sm89）比 T4 快 2–3 倍，按小时计费。</p>
+
+  <div class="card">
+    <h3>充值 / 租卡入口</h3>
+    <div class="tbwrap">
+      <table>
+        <tr><th>平台</th><th>入口</th><th>计费</th></tr>
+        <tr><td>AutoDL</td><td>充值 <a href="https://www.autodl.com/recharge" target="_blank" rel="noopener">autodl.com/recharge</a> · 4090 市场 <a href="https://www.autodl.com/market/list" target="_blank" rel="noopener">autodl.com/market/list</a></td><td>按小时，微信/支付宝</td></tr>
+        <tr><td>RunPod</td><td><a href="https://www.runpod.io/console/billing" target="_blank" rel="noopener">runpod.io/console/billing</a></td><td>按秒，Secure Cloud</td></tr>
+        <tr><td>Vast.ai</td><td><a href="https://cloud.vast.ai/billing/" target="_blank" rel="noopener">cloud.vast.ai/billing</a></td><td>竞价租卡，便宜但要挑机器</td></tr>
+        <tr><td>优云智算</td><td><a href="https://www.compshare.cn/" target="_blank" rel="noopener">compshare.cn</a></td><td>国内直连，4090 / A100</td></tr>
+      </table>
+    </div>
+    <div class="pillrow">
+      <span class="pill">4090 24GB 约 ¥1.6–2.5/时</span>
+      <span class="pill">镜像选 PyTorch 2.x + CUDA 12.x</span>
+      <span class="pill">跑完关机，按小时/按秒都停计费</span>
+    </div>
+    <div class="note">AutoDL 官方文档明确「官网是唯一充值入口」，别走第三方代充；打开充值页停在登录页是正常的，登录后才有余额。</div>
+  </div>
+
+  <div class="card">
+    <h3>从开机到出片</h3>
+    <ol class="steps">
+      <li><strong>选机器</strong>：4090 / 4090D / L40S 都行，显存 24GB 起步；镜像挑带 PyTorch 2.x、CUDA 12.x 的。</li>
+      <li><strong>上传 zip</strong>：JupyterLab 文件面板直接拖，或平台自带的传输/网盘入口；大素材用 <code>scp</code> 更稳。</li>
+      <li><strong>解压 + 跑</strong>：</li>
+    </ol>
+<pre>unzip -o cloud_20261128_xxx.zip -d cloud
+cd cloud
+bash run.sh          <b># 前台能看实时日志；怕断线就用 nohup</b></pre>
+    <ol class="steps" start="4">
+      <li><strong>取回成片</strong>：文件树里下载 <code>*_4k60.mp4</code>；也可以用 <code>scp</code> 拉回本机。</li>
+      <li><strong>关机</strong>：确认成片已下载，再关机/释放实例，别让它空转计费。</li>
+    </ol>
+    <div class="note">4090 上 4K 那条链走的是同一套引擎，<code>TILE_MAX=2048x1152</code> 默认就能跑；遇到 CUDA OOM 再往下调（见下一节）。</div>
+  </div>
+</section>
+
+<!-- ===== 参数与画质 ===== -->
+<section id="params">
+  <h2>参数怎么定 <em>PARAMS</em></h2>
+  <p class="sub">云端引擎的能力边界写在导出包里，界面选超了会自动改写口径并在浮层里提示。</p>
+
+  <div class="card">
+    <h3>关键参数</h3>
+    <div class="tbwrap">
+      <table>
+        <tr><th>参数</th><th>默认</th><th>怎么调</th></tr>
+        <tr><td>超分模型</td><td>按界面所选</td><td><code>anime</code> 快（3/2/4× 都支持）；<code>plus</code> 只有 4×，慢但锐</td></tr>
+        <tr><td>目标倍率</td><td>4×</td><td>引擎固定按 4× 生成：<code>SRC=ceil32(源×倍率/4)</code>，<code>OUT=4×SRC</code></td></tr>
+        <tr><td>补帧</td><td>FILM 2×</td><td>云端只有 FILM；界面选 GMFSS / EMA / RIFE / 4× 会被改写并提示</td></tr>
+        <tr><td>CRF</td><td>17–18</td><td>18 是画质/体积平衡点；要更小文件用 20–22</td></tr>
+        <tr><td>SEG</td><td>24 秒</td><td>宽 ≥3200 时自动用 16；显存紧张可手动改 12</td></tr>
+        <tr><td>TILE_MAX</td><td><code>2048x1152</code></td><td>OOM 时降到 <code>1536x1024</code> 或 <code>1280x1024</code></td></tr>
+        <tr><td>编码</td><td>hevc</td><td>同画质比 h264 小 30–50%；播放端不支持再换 h264</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>尺寸规则（最容易踩）</h3>
+    <ul class="plain">
+      <li>输出恒为 <strong>4 × SRC</strong>，SRC 是 32 对齐后的源尺寸，所以不是任意分辨率都能精确命中。</li>
+      <li>例：<code>960×512</code> 源 → SRC <code>960×512</code> → 成片 <code>3840×2048</code>；想要正好 <code>3840×2160</code>，源用 <code>960×544</code> 这类 16:9 的尺寸，或开「精确锁定」让引擎裁边。</li>
+      <li>超过 <code>7680×4320</code> 会自动降成 2×，避免爆显存。</li>
+    </ul>
+    <div class="note">包里 <code>cloud_config.json</code> 的「自动调整」就是导出时替你改过的地方，跑之前扫一眼，能省一次白跑。</div>
+  </div>
+
+  <div class="card">
+    <h3>权重：包里没有 FILM</h3>
+    <ul class="plain">
+      <li>超分权重（<code>RealESRGAN_x4plus.pth</code> / <code>realesr-animevideov3.pth</code>）由 <code>run.sh</code> 自动下，GitHub 直连超时会自动走 <code>ghfast.top</code> 镜像，下到 <code>.part</code> 满 1MB 才改名，半截文件不会被当成成品。</li>
+      <li>FILM 权重 132MB 不进包（版权在你手里）：要用补帧就把便携包 <code>torch_interp/models/film_net_fp32.pt</code> 一起传上去，脚本优先用本地这份；不传就自动从 hf-mirror 下，>100MB 才算成功。</li>
+      <li>下不到 FILM 也不报错，直接降级成「只超分」，成片名里的 <code>60</code> 会消失——看到这个就说明补帧没跑。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 命令速查 ===== -->
+<section id="cmds">
+  <h2>命令速查 <em>CHEATSHEET</em></h2>
+  <p class="sub">两条路线通用，路径按你上传的目录改。</p>
+<pre><b># 环境自检</b>
+nvidia-smi
+python3 -c "import torch;print(torch.__version__, torch.cuda.is_available())"
+
+<b># 解压 &amp; 进目录</b>
+unzip -o cloud_xxx.zip -d pack &amp;&amp; cd pack
+
+<b># 后台跑（推荐）</b>
+nohup bash run.sh &gt; run.log 2&gt;&amp;1 &lt; /dev/null &amp;
+tail -f run.log
+
+<b># 前台跑（会占着终端，断线就断）</b>
+bash run.sh
+
+<b># 手动压小显存 / 改段长</b>
+SEG=12 TILE_MAX=1536x1024 bash run.sh
+
+<b># 出片检查</b>
+ls -lh *.mp4
+ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,codec_name -of default=nw=1 *_4k60.mp4
+
+<b># 只做 5 秒样片</b>
+ffmpeg -y -ss 0 -t 5 -i *_4k60.mp4 -c copy demo5s.mp4</pre>
+</section>
+
+<!-- ===== 实跑结果 ===== -->
+<section id="proof">
+  <h2>实跑结果 <em>PROOF</em></h2>
+  <p class="sub">A100 40G 上跑出来的真实帧：HEVC、3840×2160、60fps。</p>
+  <div class="imgbox">
+    <img src="https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/PVYwbUhEuomaX4xvnjjcxX5FnJc" alt="云端实跑 4K60 成片画面">
+    <div class="cap">云端 FILM 2× + anime 4× 的实际输出画面（从成片抽帧，未做二次处理）。</div>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section id="faq">
+  <h2>常见问题 <em>FAQ</em></h2>
+  <p class="sub">按踩坑频率排序，点开看答案。</p>
+
+  <details>
+    <summary>导出包为什么和素材差不多大？</summary>
+    <p>素材原样进包，不做二次压缩，zip 只做最低一级 deflate。这样云端拿到的画面是干净的，代价就是包体和素材接近。素材特别大时，先切 20–30 秒样片跑通再传整片。</p>
+  </details>
+
+  <details>
+    <summary>我只想要补帧，结果云端也超分了？</summary>
+    <p>云端引擎是固定链路：先 4× 超分，再 FILM 2× 补帧，不能只补不超。纯补帧（RIFE / GMFSS / EMA）请在本机跑，那些模型只随便携包分发。</p>
+  </details>
+
+  <details>
+    <summary>界面上选了 GMFSS 或 4× 补帧，导出后变成 FILM 2× 了？</summary>
+    <p>这是预期行为。云端链只有 FILM 2×，超出部分导出时会自动改写，并在浮层的「自动调整」里写明改了哪些。要原模型效果请本地跑。</p>
+  </details>
+
+  <details>
+    <summary>后台跑着跑着断了，成片不完整？</summary>
+    <p>两种情况：一是没用 <code>nohup … &lt; /dev/null &amp;</code>，终端断开时 ffmpeg 被挂起；二是会话被回收，<code>_work</code> 里的中间帧被清掉。长片拆段跑，每段 20–30 秒最稳。</p>
+  </details>
+
+  <details>
+    <summary>CUDA out of memory 怎么办？</summary>
+    <p>按顺序试：<code>TILE_MAX</code> 降到 <code>1536x1024</code>（再不行 <code>1280x1024</code>）→ <code>SEG</code> 从 24 改 12 → 换 4090 / A100。这三个都是环境变量，命令行前面加上就行。</p>
+  </details>
+
+  <details>
+    <summary>权重下载一直卡住 / 失败？</summary>
+    <p>先看日志里是哪个 URL 失败。引擎对 GitHub 权重会走 <code>ghfast.top</code> 兜底；FILM 走 hf-mirror 再回退官方。彻底下不动就手动把 <code>.pth</code> 或 <code>film_net_fp32.pt</code> 放进包目录，脚本检测到文件就直接用。</p>
+  </details>
+
+  <details>
+    <summary>成片尺寸不是我想要的 3840×2160？</summary>
+    <p>输出恒为 4×SRC，SRC 按 32 对齐。960×512 的源会出 3840×2048。要正好 2160 就换 16:9 的源尺寸（如 960×544），或在界面开「精确锁定」让引擎居中裁边，导出时浮层会提示差多少。</p>
+  </details>
+
+  <details>
+    <summary>OpenI 的积分怎么算、怎么省？</summary>
+    <p>A100 40G 约 9 积分/时，新号 50 积分≈5.5 小时。省积分的办法：先跑样片、长片切段、成片下载完立刻点「停止」——任务不停就一直扣。</p>
+  </details>
+
+  <details>
+    <summary>云端跑会不会影响本机程序？</summary>
+    <p>不会。云端执行的是独立的原生 <code>film_esrgan.py</code> 任务，本机程序可以继续使用。</p>
+  </details>
+</section>
+
+<footer>
+  AI超分补帧工具 v3.0.5 · 云端渲染通道（启智 OpenI / 租卡 4090）· 文档更新于 2026-11-28<br>
+  出口径以导出包内 <code>README.md</code> 与 <code>cloud_config.json</code> 为准；平台价格与配额随官方调整，以各平台页面为准。
+</footer>
+
+</div>
+</body>
+</html>
