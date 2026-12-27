@@ -1,0 +1,10 @@
+# FrameLift Studio 源码运行依赖（Python 3.10+）
+# 安装：pip install -r requirements.txt
+#
+# 说明：发布包内置便携运行时（torch_interp/），含 PyTorch，
+#       使用发布包运行时无需安装以下依赖；以下清单适用于源码方式运行。
+
+Pillow>=10.0.0
+numpy>=1.24.0
+opencv-python>=4.8.0
+onnxruntime>=1.16.0

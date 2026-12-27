@@ -30,6 +30,7 @@
 - 使用说明 `使用说明与注意事项.md`、排错手册 `AI抠图_错误排查.md`、
   发布说明 `发布新版本说明.md` / `更新公告.md` / `旧包更新公告.md`、教程 `教程/`
 - 自解压工具 `tools/7z/`
+- 开源协议 `LICENSE`（MIT）、源码依赖清单 `requirements.txt`
 
 **不在本仓库**（体积原因，需随发布包获取）：
 
@@ -63,8 +64,10 @@ python start_all.py --status   :: 只检查端口
 
 ## 依赖
 
+源码方式运行：`pip install -r requirements.txt`（Pillow / numpy / opencv-python / onnxruntime）。
+
 - Python 3（发布包内置便携版 `torch_interp/python`）
-- PyTorch（补帧/分离模型）
+- PyTorch（补帧/分离模型，随便携运行时提供）
 - ffmpeg（媒体转封装）
 - Pillow（发布包内置 `_vendor`，独立运行时可 `pip install pillow`）
 
