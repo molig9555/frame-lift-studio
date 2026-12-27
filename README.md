@@ -18,6 +18,7 @@
 
 **源码与文档**（本仓库）：
 
+- 打包好的桌面程序 `FrameLift Studio.exe`（免 Python 环境，双击即用）
 - 主服务 `ui_server.py` + 内置界面 `ui.html`
 - 任务编排 `fl_pro.py` / `fl_dag.py` / `fl_graph.py`（DAG 图执行）
 - 人声/伴奏分离 `media_sep.py`（Roformer）、`media_sep_roformer.py`
@@ -25,8 +26,10 @@
 - 抠图服务 `本地开源出图/`（matte_server / matanyone2_matte / sam_point）
 - 权重按需补齐 `weights_fetch.py`（从 Release 附件下载，带 Ed25519 签名校验）
 - 增量更新 `update_sync.py` + `update_manifest.json` 签名体系
-- 启动器 `start_all.py` / `webui_entry.py` / `desktop_launcher.py`
-- 使用说明 `使用说明与注意事项.md`、排错手册 `AI抠图_错误排查.md`、教程 `教程/`
+- 启动器 `start_all.py` / `webui_entry.py` / `desktop_launcher.py` / `启动 FrameLift Studio.vbs`
+- 使用说明 `使用说明与注意事项.md`、排错手册 `AI抠图_错误排查.md`、
+  发布说明 `发布新版本说明.md` / `更新公告.md` / `旧包更新公告.md`、教程 `教程/`
+- 自解压工具 `tools/7z/`
 
 **不在本仓库**（体积原因，需随发布包获取）：
 
@@ -40,6 +43,10 @@
 | `_vendor/` | 内置 Pillow 副本 | 可用 pip 安装的 Pillow 替代 |
 
 ## 运行
+
+**免安装方式**：直接双击 `FrameLift Studio.exe`（内置运行时，无需 Python 环境）。
+
+源码方式：
 
 ```bat
 一键启动全部服务.bat
